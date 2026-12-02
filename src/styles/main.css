@@ -1,0 +1,82 @@
+/* ==========================================================================
+   Base & Typography
+   ========================================================================== */
+
+body {
+  background-color: #121210;
+  color: #B7AE8F;
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   Custom Scrollbar
+   ========================================================================== */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #121210;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4A362F;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #978F84;
+}
+
+/* ==========================================================================
+   Animations & Keyframes
+   ========================================================================== */
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes pulseBorder {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(183, 174, 143, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(183, 174, 143, 0);
+  }
+}
+
+.animate-flow {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 1s linear infinite;
+}
+
+.animate-flow-slow {
+  stroke-dasharray: 8 8;
+  animation: dashFlow 2.2s linear infinite;
+}
+
+.node-pulse {
+  animation: pulseBorder 2.5s infinite;
+}
+
+/* ==========================================================================
+   Layout & Component Utilities
+   ========================================================================== */
+
+.grid-bg {
+  background-size: 28px 28px;
+  background-image:
+    linear-gradient(to right, rgba(151, 143, 132, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(151, 143, 132, 0.08) 1px, transparent 1px);
+}
+
+.step-active {
+  border-color: #B7AE8F !important;
+  background-color: rgba(74, 54, 47, 0.65) !important;
+  transform: translateY(-2px);
+}

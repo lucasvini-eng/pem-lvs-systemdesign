@@ -1,0 +1,118 @@
+(() => {
+  const app = (window.SystemDesign = window.SystemDesign || {});
+  app.data = app.data || {};
+
+  /**
+   * Fluxos de interação ponta a ponta (11 etapas por jornada).
+   */
+  app.data.flows = {
+    income: {
+      title: 'Fluxo 01: Cadastro de Nova Receita',
+      subtitle: 'Registro de entrada financeira com vinculação de categoria e status.',
+      endpoint: 'POST /api/v1/transactions',
+      steps: [
+        { n: '01', layer: 'USUÁRIO', title: 'Acessa Receitas', desc: 'Usuário navega para o módulo /income e aciona "Nova Receita".' },
+        { n: '02', layer: 'FRONTEND', title: 'Exibe Formulário', desc: 'Angular renderiza Reactive Form com categorias do tipo RECEITA.' },
+        { n: '03', layer: 'USUÁRIO', title: 'Preenche Dados', desc: 'Informa descrição, valor (>0), data, categoria e status (Pendente/Recebido).' },
+        { n: '04', layer: 'FRONTEND', title: 'Requisição HTTP', desc: 'HttpClient envia POST JSON; Interceptor anexa credenciais de sessão.' },
+        { n: '05', layer: 'BACKEND', title: 'Recebe & Autentica', desc: 'Security Filter valida JWT e extrai o userId do usuário autenticado.' },
+        { n: '06', layer: 'CONTROLLER', title: 'Valida DTO', desc: 'TransactionController valida @NotNull e @Positive via Bean Validation.' },
+        { n: '07', layer: 'SERVICE', title: 'Regras de Negócio', desc: 'Define type=INCOME, valida propriedade da categoria e aplica BigDecimal.' },
+        { n: '08', layer: 'REPOSITORY', title: 'Persiste Entidade', desc: 'TransactionRepository executa save() dentro de escopo @Transactional.' },
+        { n: '09', layer: 'DATABASE', title: 'Grava no PostgreSQL', desc: 'Insere registro na tabela transactions com NUMERIC(15,2) e UUID.' },
+        { n: '10', layer: 'BACKEND', title: 'Retorna 201 Created', desc: 'Controller serializa TransactionResponseDTO e devolve ao cliente.' },
+        { n: '11', layer: 'FRONTEND', title: 'Atualiza Interface', desc: 'Angular exibe feedback de sucesso e atualiza a listagem de receitas.' },
+      ],
+    },
+    expense: {
+      title: 'Fluxo 02: Cadastro de Nova Despesa',
+      subtitle: 'Controle de gastos com data de vencimento e monitoramento de atraso.',
+      endpoint: 'POST /api/v1/transactions',
+      steps: [
+        { n: '01', layer: 'USUÁRIO', title: 'Acessa Despesas', desc: 'Usuário abre o módulo /expenses e clica em "Nova Despesa".' },
+        { n: '02', layer: 'FRONTEND', title: 'Exibe Formulário', desc: 'Angular carrega formulário com campos de vencimento e categorias DESPESA.' },
+        { n: '03', layer: 'USUÁRIO', title: 'Submete Gasto', desc: 'Preenche valor, data da despesa, vencimento, forma de pagamento e status.' },
+        { n: '04', layer: 'FRONTEND', title: 'Requisição HTTP', desc: 'Envia payload JSON para /api/v1/transactions via service dedicado.' },
+        { n: '05', layer: 'BACKEND', title: 'Filtro de Segurança', desc: 'Spring Security valida sessão e vincula requisição ao principal.' },
+        { n: '06', layer: 'CONTROLLER', title: 'Roteamento REST', desc: 'Recebe DTO validado e delega criação para TransactionService.' },
+        { n: '07', layer: 'SERVICE', title: 'Avalia Vencimento', desc: 'Define type=EXPENSE; verifica se due_date < hoje para sinalizar OVERDUE.' },
+        { n: '08', layer: 'REPOSITORY', title: 'Prepara Insert', desc: 'Spring Data JPA converte Entity e parametriza comando SQL.' },
+        { n: '09', layer: 'DATABASE', title: 'Persiste Despesa', desc: 'PostgreSQL valida Foreign Keys (user_id, category_id) e salva linha.' },
+        { n: '10', layer: 'BACKEND', title: 'Resposta HTTP 201', desc: 'Retorna objeto criado com status calculado ao frontend.' },
+        { n: '11', layer: 'FRONTEND', title: 'Atualiza Listagem', desc: 'Tabela de despesas é atualizada exibindo badge de status e vencimento.' },
+      ],
+    },
+    payment: {
+      title: 'Fluxo 03: Registrar Pagamento de Despesa',
+      subtitle: 'Baixa de obrigação financeira com registro automático da data efetiva.',
+      endpoint: 'PATCH /api/v1/transactions/{id}/pay',
+      steps: [
+        { n: '01', layer: 'USUÁRIO', title: 'Acessa Pagamentos', desc: 'Usuário visualiza obrigações pendentes ou vencidas em /payments.' },
+        { n: '02', layer: 'FRONTEND', title: 'Exibe Pendências', desc: 'Interface destaca despesas com status PENDING ou OVERDUE.' },
+        { n: '03', layer: 'USUÁRIO', title: 'Aciona "Marcar Pago"', desc: 'Usuário clica na ação de baixa da despesa selecionada.' },
+        { n: '04', layer: 'FRONTEND', title: 'Envia PATCH', desc: 'Frontend dispara PATCH /api/v1/transactions/{id}/pay.' },
+        { n: '05', layer: 'BACKEND', title: 'Autentica Requisição', desc: 'Identifica usuário autenticado via token JWT.' },
+        { n: '06', layer: 'CONTROLLER', title: 'Recebe ID', desc: 'Extrai UUID da URL e aciona método de liquidação no Service.' },
+        { n: '07', layer: 'SERVICE', title: 'Valida & Liquida', desc: 'Confirma ownership do user_id, altera status para PAID e grava paid_at = now().' },
+        { n: '08', layer: 'REPOSITORY', title: 'Atualiza Registro', desc: 'JPA executa dirty checking e dispara UPDATE na transação.' },
+        { n: '09', layer: 'DATABASE', title: 'Commit Transacional', desc: 'PostgreSQL persiste status PAID e timestamp paid_at.' },
+        { n: '10', layer: 'BACKEND', title: 'Retorna 200 OK', desc: 'Devolve movimentação liquidada com data efetiva de pagamento.' },
+        { n: '11', layer: 'FRONTEND', title: 'Recalcula Visão', desc: 'Move item para realizados e atualiza indicadores de saldo.' },
+      ],
+    },
+    dashboard: {
+      title: 'Fluxo 04: Consulta do Dashboard Financeiro',
+      subtitle: 'Agregação de indicadores, saldo realizado vs projetado e gráficos.',
+      endpoint: 'GET /api/v1/dashboard/summary & /chart',
+      steps: [
+        { n: '01', layer: 'USUÁRIO', title: 'Acessa Dashboard', desc: 'Usuário entra na tela inicial após login ou altera filtro de período.' },
+        { n: '02', layer: 'FRONTEND', title: 'Aplica Filtro', desc: 'Componente seleciona janela (Hoje, Semana, Mês, 3 Meses, Custom).' },
+        { n: '03', layer: 'USUÁRIO', title: 'Solicita Visão', desc: 'Dispara carregamento simultâneo de resumo e gráficos.' },
+        { n: '04', layer: 'FRONTEND', title: 'Chamadas Paralelas', desc: 'Dispara GET /dashboard/summary, /chart e /expenses com query params.' },
+        { n: '05', layer: 'BACKEND', title: 'Extrai Usuário', desc: 'Garante que agregações considerem exclusivamente o usuário logado.' },
+        { n: '06', layer: 'CONTROLLER', title: 'Recebe Parâmetros', desc: 'Valida datas inicial e final e direciona ao DashboardService.' },
+        { n: '07', layer: 'SERVICE', title: 'Processa Indicadores', desc: 'Calcula Saldo Realizado (RECEIVED - PAID), pendentes, vencidas e agrupamentos.' },
+        { n: '08', layer: 'REPOSITORY', title: 'Queries Agregadas', desc: 'Executa consultas otimizadas por índices de user_id, type, status e data.' },
+        { n: '09', layer: 'DATABASE', title: 'Retorna Somatórios', desc: 'PostgreSQL devolve totais em NUMERIC sem registros CANCELED.' },
+        { n: '10', layer: 'BACKEND', title: 'Monta DTO Analítico', desc: 'Retorna JSON estruturado com KPIs e séries temporais.' },
+        { n: '11', layer: 'FRONTEND', title: 'Renderiza Gráficos', desc: 'Atualiza cards de saldo e gráficos (Receitas x Despesas, Categorias).' },
+      ],
+    },
+    category: {
+      title: 'Fluxo 05: Gestão e Integridade de Categorias',
+      subtitle: 'Criação e exclusão protegida contra quebra de histórico financeiro.',
+      endpoint: 'POST / DELETE /api/v1/categories',
+      steps: [
+        { n: '01', layer: 'USUÁRIO', title: 'Acessa Categorias', desc: 'Usuário abre /categories para organizar classificações.' },
+        { n: '02', layer: 'FRONTEND', title: 'Lista Categorias', desc: 'Exibe categorias separadas por RECEITA e DESPESA com suas cores.' },
+        { n: '03', layer: 'USUÁRIO', title: 'Cria ou Exclui', desc: 'Informa nome/cor ou solicita exclusão com confirmação modal.' },
+        { n: '04', layer: 'FRONTEND', title: 'Envia Requisição', desc: 'Dispara POST ou DELETE /api/v1/categories/{id}.' },
+        { n: '05', layer: 'BACKEND', title: 'Valida Sessão', desc: 'Spring Security autentica o token da requisição.' },
+        { n: '06', layer: 'CONTROLLER', title: 'Direciona Ação', desc: 'CategoryController valida payload e aciona CategoryService.' },
+        { n: '07', layer: 'SERVICE', title: 'Verifica Vínculos', desc: 'Na exclusão, checa se existem transações associadas à categoria.' },
+        { n: '08', layer: 'REPOSITORY', title: 'Consulta / Persiste', desc: 'Executa countByCategoryId ou persiste nova categoria com user_id.' },
+        { n: '09', layer: 'DATABASE', title: 'Integridade FK', desc: 'PostgreSQL garante integridade referencial entre tabelas.' },
+        { n: '10', layer: 'BACKEND', title: 'Resposta ou Bloqueio', desc: 'Retorna 200/204 ou 409 Conflict caso existam movimentações vinculadas.' },
+        { n: '11', layer: 'FRONTEND', title: 'Notifica Usuário', desc: 'Atualiza lista de categorias ou exibe mensagem explicativa de bloqueio.' },
+      ],
+    },
+    reports: {
+      title: 'Fluxo 06: Consulta de Relatórios Financeiros',
+      subtitle: 'Extração filtrada de histórico de movimentações, pendências e vencidos.',
+      endpoint: 'GET /api/v1/transactions (Paginado + Filtros)',
+      steps: [
+        { n: '01', layer: 'USUÁRIO', title: 'Acessa Relatórios', desc: 'Usuário navega para /reports para análise detalhada.' },
+        { n: '02', layer: 'FRONTEND', title: 'Exibe Filtros', desc: 'Apresenta filtros por período, tipo, status, categoria e descrição.' },
+        { n: '03', layer: 'USUÁRIO', title: 'Define Critérios', desc: 'Seleciona intervalo de datas e tipo de relatório desejado.' },
+        { n: '04', layer: 'FRONTEND', title: 'Consulta Paginada', desc: 'Envia GET /api/v1/transactions?startDate=...&endDate=...&page=0.' },
+        { n: '05', layer: 'BACKEND', title: 'Identifica Proprietário', desc: 'Restringe escopo da pesquisa ao user_id autenticado.' },
+        { n: '06', layer: 'CONTROLLER', title: 'Mapeia Pageable', desc: 'Recebe parâmetros de paginação e filtros de consulta.' },
+        { n: '07', layer: 'SERVICE', title: 'Aplica Regras de Filtro', desc: 'Constrói critérios dinâmicos e calcula status OVERDUE em tempo real.' },
+        { n: '08', layer: 'REPOSITORY', title: 'Busca Indexada', desc: 'Executa SELECT paginado utilizando índices de data e usuário.' },
+        { n: '09', layer: 'DATABASE', title: 'Retorna Página', desc: 'PostgreSQL devolve fatia de registros e total de elementos.' },
+        { n: '10', layer: 'BACKEND', title: 'Serializa PageDTO', desc: 'Retorna conteúdo paginado, totais e metadados de navegação.' },
+        { n: '11', layer: 'FRONTEND', title: 'Exibe Relatório', desc: 'Renderiza tabela consolidada pronta para análise (e futura exportação).' },
+      ],
+    },
+  };
+})();

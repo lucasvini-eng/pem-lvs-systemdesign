@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Design — Sistema de Gestão de Pagamentos e Gastos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="src/config/tailwind.config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/styles/main.css">
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-umber selection:text-sand">
+
+  <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-obsidian border-b border-stone/30 sticky top-0 z-50">
+    <div class="flex items-center gap-2.5">
+      <div class="w-3 h-3 rounded-sm bg-sand"></div>
+      <span class="font-mono text-xs uppercase tracking-widest text-sand font-semibold">SYS.ARCH // v1.0</span>
+    </div>
+    <button id="mobile-menu-btn" class="px-3 py-1.5 rounded bg-umber text-sand text-xs font-medium border border-stone/40">
+      Navegação
+    </button>
+  </header>
+
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-obsidian border-r border-stone/30 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0">
+    <div>
+      <div class="p-6 border-b border-stone/25">
+        <div class="flex items-center gap-2 text-xs font-mono text-stone mb-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-sand"></span>
+          <span>ARCHITECTURE BLUEPRINT</span>
+        </div>
+        <h1 class="text-base font-bold text-sand leading-snug">
+          Sistema de Gestão de Pagamentos e Gastos
+        </h1>
+        <p class="text-xs text-stone mt-1 font-mono">Monólito Modular • REST API</p>
+      </div>
+
+      <nav class="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-190px)]" id="nav-menu">
+        <button data-target="sec-overview" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-medium transition-all bg-umber text-sand border border-sand/40">
+          <span class="font-mono text-[11px] opacity-75">01</span>
+          <span>Visão Geral</span>
+        </button>
+        <button data-target="sec-architecture" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-medium text-stone hover:text-sand hover:bg-umber/40 transition-all border border-transparent">
+          <span class="font-mono text-[11px] opacity-75">02</span>
+          <span>Arquitetura em Camadas</span>
+        </button>
+        <button data-target="sec-user-flows" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-medium text-stone hover:text-sand hover:bg-umber/40 transition-all border border-transparent">
+          <span class="font-mono text-[11px] opacity-75">03</span>
+          <span>Fluxo de Interação (E2E)</span>
+        </button>
+        <button data-target="sec-backend-seq" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-medium text-stone hover:text-sand hover:bg-umber/40 transition-all border border-transparent">
+          <span class="font-mono text-[11px] opacity-75">04</span>
+          <span>Sequência do Backend</span>
+        </button>
+        <button data-target="sec-data-flow" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-medium text-stone hover:text-sand hover:bg-umber/40 transition-all border border-transparent">
+          <span class="font-mono text-[11px] opacity-75">05</span>
+          <span>Fluxo & Transformação de Dados</span>
+        </button>
+        <button data-target="sec-erd" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-medium text-stone hover:text-sand hover:bg-umber/40 transition-all border border-transparent">
+          <span class="font-mono text-[11px] opacity-75">06</span>
+          <span>Modelagem de Dados (ERD)</span>
+        </button>
+        <button data-target="sec-auth" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-medium text-stone hover:text-sand hover:bg-umber/40 transition-all border border-transparent">
+          <span class="font-mono text-[11px] opacity-75">07</span>
+          <span>Autenticação & Segurança</span>
+        </button>
+        <button data-target="sec-infra" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-medium text-stone hover:text-sand hover:bg-umber/40 transition-all border border-transparent">
+          <span class="font-mono text-[11px] opacity-75">08</span>
+          <span>Infraestrutura & Deploy</span>
+        </button>
+        <button data-target="sec-consolidated" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-medium text-stone hover:text-sand hover:bg-umber/40 transition-all border border-transparent">
+          <span class="font-mono text-[11px] opacity-75">09</span>
+          <span>Visão Consolidada</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="p-4 border-t border-stone/25 bg-obsidian">
+      <div class="text-[11px] font-mono text-stone space-y-1">
+        <div class="flex justify-between">
+          <span>FRONTEND</span>
+          <span class="text-sand">Angular SPA</span>
+        </div>
+        <div class="flex justify-between">
+          <span>BACKEND</span>
+          <span class="text-sand">Spring Boot 3</span>
+        </div>
+        <div class="flex justify-between">
+          <span>DATABASE</span>
+          <span class="text-sand">PostgreSQL</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 min-w-0 p-4 sm:p-8 lg:p-10 max-w-7xl mx-auto space-y-12">
+
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-stone/30">
+      <div class="flex flex-wrap items-center gap-4 text-xs font-mono">
+        <span class="text-stone">LEGENDA DE CAMADAS:</span>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded bg-obsidian border border-sand"></span>
+          <span class="text-sand">Cliente / Frontend</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded bg-umber border border-sand"></span>
+          <span class="text-sand">Backend / API</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded bg-obsidian border border-stone"></span>
+          <span class="text-stone">Persistência / Infra</span>
+        </div>
+      </div>
+      <div class="text-xs font-mono text-stone">
+        PREFIXO API: <span class="text-sand bg-umber/60 px-2 py-0.5 rounded border border-stone/30">/api/v1</span>
+      </div>
+    </div>
+
+    <section id="sec-overview" class="doc-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="font-mono text-xs text-stone uppercase tracking-wider">01 // Contexto do Sistema</span>
+          <h2 class="text-2xl font-bold text-sand mt-1">Visão Geral da Arquitetura</h2>
+        </div>
+        <span class="text-xs font-mono px-2.5 py-1 rounded bg-umber text-sand border border-stone/40 w-fit">MVP Monolítico Modular</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-umber/35 border border-stone/30">
+          <div class="text-xs font-mono text-stone mb-1">OBJETIVO CENTRAL</div>
+          <p class="text-sm text-sand leading-relaxed">Centralizar receitas, despesas, vencimentos e indicadores financeiros em um ambiente web seguro com isolamento estrito por usuário.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-umber/35 border border-stone/30">
+          <div class="text-xs font-mono text-stone mb-1">ESCOPO FUNCIONAL</div>
+          <p class="text-sm text-sand leading-relaxed">Autenticação JWT, Dashboard Analítico, Receitas, Despesas, Baixa de Pagamentos, Categorias e Relatórios.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-umber/35 border border-stone/30">
+          <div class="text-xs font-mono text-stone mb-1">PRECISÃO & SEGURANÇA</div>
+          <p class="text-sm text-sand leading-relaxed">Valores em <code class="font-mono text-xs bg-obsidian px-1 rounded">BigDecimal</code> / <code class="font-mono text-xs bg-obsidian px-1 rounded">NUMERIC(15,2)</code>, HttpOnly Cookies e validação de propriedade no Backend.</p>
+        </div>
+      </div>
+
+      <div class="p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
+        <div class="text-xs font-mono text-stone mb-6 flex items-center justify-between">
+          <span>DIAGRAMA DE TOPOLOGIA DE ALTO NÍVEL</span>
+          <span class="text-sand">HTTPS / JSON</span>
+        </div>
+
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+          <div class="w-full lg:w-52 p-4 rounded-xl bg-obsidian border-2 border-sand text-center relative">
+            <div class="text-[10px] font-mono text-stone uppercase">Ator</div>
+            <div class="text-sm font-bold text-sand mt-1">Usuário Final</div>
+            <div class="text-xs text-stone mt-1">Browser (Desktop/Mobile)</div>
+          </div>
+
+          <div class="flex-1 flex flex-col items-center justify-center min-w-[80px]">
+            <span class="text-[10px] font-mono text-sand mb-1">UI / HTTPS</span>
+            <svg class="w-full h-6 hidden lg:block" viewBox="0 0 120 24">
+              <line x1="0" y1="12" x2="110" y2="12" stroke="#B7AE8F" stroke-width="2" class="animate-flow" />
+              <polygon points="110,7 120,12 110,17" fill="#B7AE8F" />
+            </svg>
+            <span class="lg:hidden text-sand font-mono">↓</span>
+          </div>
+
+          <div class="w-full lg:w-60 p-4 rounded-xl bg-obsidian border-2 border-sand text-center">
+            <div class="text-[10px] font-mono text-stone uppercase">Apresentação (SPA)</div>
+            <div class="text-sm font-bold text-sand mt-1">Frontend Angular</div>
+            <div class="text-xs text-stone mt-1">Standalone • Reactive Forms • Guards</div>
+          </div>
+
+          <div class="flex-1 flex flex-col items-center justify-center min-w-[80px]">
+            <span class="text-[10px] font-mono text-sand mb-1">REST /api/v1</span>
+            <svg class="w-full h-6 hidden lg:block" viewBox="0 0 120 24">
+              <line x1="0" y1="12" x2="110" y2="12" stroke="#B7AE8F" stroke-width="2" class="animate-flow" />
+              <polygon points="110,7 120,12 110,17" fill="#B7AE8F" />
+            </svg>
+            <span class="lg:hidden text-sand font-mono">↓</span>
+          </div>
+
+          <div class="w-full lg:w-60 p-4 rounded-xl bg-umber border-2 border-sand text-center">
+            <div class="text-[10px] font-mono text-sand/80 uppercase">Aplicação & Regras</div>
+            <div class="text-sm font-bold text-sand mt-1">Backend Spring Boot</div>
+            <div class="text-xs text-sand/80 mt-1">Java LTS • Spring Security • JPA</div>
+          </div>
+
+          <div class="flex-1 flex flex-col items-center justify-center min-w-[80px]">
+            <span class="text-[10px] font-mono text-sand mb-1">JDBC / TCP</span>
+            <svg class="w-full h-6 hidden lg:block" viewBox="0 0 120 24">
+              <line x1="0" y1="12" x2="110" y2="12" stroke="#978F84" stroke-width="2" class="animate-flow" />
+              <polygon points="110,7 120,12 110,17" fill="#978F84" />
+            </svg>
+            <span class="lg:hidden text-sand font-mono">↓</span>
+          </div>
+
+          <div class="w-full lg:w-52 p-4 rounded-xl bg-obsidian border-2 border-stone text-center">
+            <div class="text-[10px] font-mono text-stone uppercase">Persistência</div>
+            <div class="text-sm font-bold text-sand mt-1">PostgreSQL</div>
+            <div class="text-xs text-stone mt-1">ACID • Flyway Migrations</div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-stone/20 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-stone">
+          <span>SERVIÇOS EXTERNOS: Nenhum no MVP (Open Finance previsto apenas para versões futuras).</span>
+          <span class="text-sand">SMTP (Sugerido para Recuperação de Senha)</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-architecture" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+      <div>
+        <span class="font-mono text-xs text-stone uppercase tracking-wider">02 // Separação de Responsabilidades</span>
+        <h2 class="text-2xl font-bold text-sand mt-1">Arquitetura da Aplicação em 3 Camadas</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="rounded-xl bg-obsidian border border-sand/60 p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-stone/25">
+              <span class="font-mono text-xs font-bold text-sand">CAMADA 01 // FRONTEND</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-umber text-sand">Angular</span>
+            </div>
+            <div class="mt-4 space-y-2.5">
+              <div class="p-3 rounded-lg bg-umber/30 border border-stone/30">
+                <div class="text-xs font-bold text-sand">Features & Módulos (Lazy)</div>
+                <div class="text-[11px] text-stone mt-0.5">auth, dashboard, income, expenses, payments, categories, reports, settings</div>
+              </div>
+              <div class="p-3 rounded-lg bg-umber/30 border border-stone/30">
+                <div class="text-xs font-bold text-sand">Core: Guards & Interceptors</div>
+                <div class="text-[11px] text-stone mt-0.5">Proteção de rotas privadas, anexo de credenciais/cookies e tratamento global de erros HTTP</div>
+              </div>
+              <div class="p-3 rounded-lg bg-umber/30 border border-stone/30">
+                <div class="text-xs font-bold text-sand">Core Services & Reactive Forms</div>
+                <div class="text-[11px] text-stone mt-0.5">Comunicação centralizada via HttpClient e validação prévia de formulários</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-stone/25 text-center font-mono text-[11px] text-sand">
+            Emite Requisições JSON → /api/v1
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-umber/45 border-2 border-sand p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-stone/35">
+              <span class="font-mono text-xs font-bold text-sand">CAMADA 02 // BACKEND</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-obsidian text-sand border border-stone/40">Spring Boot</span>
+            </div>
+            <div class="mt-4 space-y-2">
+              <div class="p-2.5 rounded-lg bg-obsidian border border-stone/40">
+                <div class="text-xs font-bold text-sand">Security Filter Chain</div>
+                <div class="text-[11px] text-stone">Spring Security + JWT Validation + Extração de Principal</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-obsidian border border-stone/40">
+                <div class="text-xs font-bold text-sand">Controllers & DTOs</div>
+                <div class="text-[11px] text-stone">Endpoints REST, Bean Validation (@Valid) e mapeamento</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-obsidian border border-sand/60">
+                <div class="text-xs font-bold text-sand">Services (@Transactional)</div>
+                <div class="text-[11px] text-stone">Regras de negócio, cálculo de saldos e ownership check</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-obsidian border border-stone/40">
+                <div class="text-xs font-bold text-sand">Repositories & Entities</div>
+                <div class="text-[11px] text-stone">Spring Data JPA / Hibernate + Exception Handler Global</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-stone/35 text-center font-mono text-[11px] text-sand">
+            Executa Queries Parametrizadas → JDBC
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-obsidian border border-stone/60 p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-stone/25">
+              <span class="font-mono text-xs font-bold text-sand">CAMADA 03 // DATABASE</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-umber text-sand">PostgreSQL</span>
+            </div>
+            <div class="mt-4 space-y-2.5">
+              <div class="p-3 rounded-lg bg-umber/25 border border-stone/30">
+                <div class="text-xs font-bold text-sand">Entidades Relacionais</div>
+                <div class="text-[11px] text-stone mt-0.5">users, categories, transactions, refresh_tokens</div>
+              </div>
+              <div class="p-3 rounded-lg bg-umber/25 border border-stone/30">
+                <div class="text-xs font-bold text-sand">Integridade & Tipagem</div>
+                <div class="text-[11px] text-stone mt-0.5">PKs em UUID, Foreign Keys estritas e valores em NUMERIC(15,2)</div>
+              </div>
+              <div class="p-3 rounded-lg bg-umber/25 border border-stone/30">
+                <div class="text-xs font-bold text-sand">Indexação & Versionamento</div>
+                <div class="text-[11px] text-stone mt-0.5">Índices em user_id, datas e status + Migrations com Flyway</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-stone/25 text-center font-mono text-[11px] text-stone">
+            Garantia ACID & Persistência em Volume
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-user-flows" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs text-stone uppercase tracking-wider">03 // Jornada Ponta a Ponta</span>
+          <h2 class="text-2xl font-bold text-sand mt-1">Fluxos de Interação do Usuário (11 Etapas)</h2>
+        </div>
+        <button id="btn-simulate-flow" class="px-4 py-2 rounded-lg bg-umber hover:bg-umber/80 text-sand text-xs font-mono border border-sand/50 transition-all flex items-center gap-2 w-fit">
+          <span>▶ Simular Execução Passo a Passo</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2" id="flow-tabs">
+        <button data-flow="income" class="flow-tab px-3.5 py-2 rounded-lg text-xs font-medium bg-umber text-sand border border-sand transition-all">
+          1. Cadastrar Receita
+        </button>
+        <button data-flow="expense" class="flow-tab px-3.5 py-2 rounded-lg text-xs font-medium bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
+          2. Cadastrar Despesa
+        </button>
+        <button data-flow="payment" class="flow-tab px-3.5 py-2 rounded-lg text-xs font-medium bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
+          3. Registrar Pagamento
+        </button>
+        <button data-flow="dashboard" class="flow-tab px-3.5 py-2 rounded-lg text-xs font-medium bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
+          4. Consultar Dashboard
+        </button>
+        <button data-flow="category" class="flow-tab px-3.5 py-2 rounded-lg text-xs font-medium bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
+          5. Gerenciar Categorias
+        </button>
+        <button data-flow="reports" class="flow-tab px-3.5 py-2 rounded-lg text-xs font-medium bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
+          6. Emitir Relatórios
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-stone/25">
+          <div>
+            <h3 id="flow-title" class="text-base font-bold text-sand">Fluxo: Cadastro de Nova Receita</h3>
+            <p id="flow-subtitle" class="text-xs text-stone mt-0.5">Registro de entrada financeira com vinculação de categoria e status.</p>
+          </div>
+          <div id="flow-endpoint" class="font-mono text-xs px-3 py-1 rounded bg-umber text-sand border border-sand/40">
+            POST /api/v1/transactions
+          </div>
+        </div>
+
+        <div id="flow-steps-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-backend-seq" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs text-stone uppercase tracking-wider">04 // Processamento Interno</span>
+          <h2 class="text-2xl font-bold text-sand mt-1">Diagrama de Sequência do Backend</h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="seq-tabs">
+          <button data-seq="create-tx" class="seq-tab px-3 py-1.5 rounded-lg text-xs font-mono bg-umber text-sand border border-sand">
+            POST /transactions
+          </button>
+          <button data-seq="pay-tx" class="seq-tab px-3 py-1.5 rounded-lg text-xs font-mono bg-obsidian text-stone border border-stone/40 hover:text-sand">
+            PATCH /transactions/{id}/pay
+          </button>
+          <button data-seq="dash-sum" class="seq-tab px-3 py-1.5 rounded-lg text-xs font-mono bg-obsidian text-stone border border-stone/40 hover:text-sand">
+            GET /dashboard/summary
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 rounded-xl bg-obsidian border border-stone/40 overflow-x-auto">
+        <div class="min-w-[760px]">
+          <div class="grid grid-cols-6 gap-2 text-center pb-4 border-b border-stone/30 font-mono text-xs">
+            <div class="p-2 rounded bg-obsidian border border-sand text-sand font-bold">Angular Client</div>
+            <div class="p-2 rounded bg-umber border border-sand/60 text-sand font-bold">Security Filter</div>
+            <div class="p-2 rounded bg-umber border border-sand/60 text-sand font-bold">TxController</div>
+            <div class="p-2 rounded bg-umber border border-sand text-sand font-bold">TxService</div>
+            <div class="p-2 rounded bg-umber border border-sand/60 text-sand font-bold">TxRepository</div>
+            <div class="p-2 rounded bg-obsidian border border-stone text-sand font-bold">PostgreSQL</div>
+          </div>
+
+          <div id="sequence-diagram-body" class="py-4 space-y-3 relative">
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="p-3.5 rounded-lg bg-umber/25 border border-stone/30">
+          <span class="font-mono font-bold text-sand block mb-1">400 BAD REQUEST / 422</span>
+          <span class="text-stone">Disparado pelo <code class="text-sand">GlobalExceptionHandler</code> quando Bean Validation falha (ex: valor ≤ 0 ou campos nulos).</span>
+        </div>
+        <div class="p-3.5 rounded-lg bg-umber/25 border border-stone/30">
+          <span class="font-mono font-bold text-sand block mb-1">401 UNAUTHORIZED / 403</span>
+          <span class="text-stone">Token JWT expirado/ausente ou tentativa de acesso a registro pertencente a outro <code class="text-sand">user_id</code>.</span>
+        </div>
+        <div class="p-3.5 rounded-lg bg-umber/25 border border-stone/30">
+          <span class="font-mono font-bold text-sand block mb-1">404 NOT FOUND / 409</span>
+          <span class="text-stone">Movimentação inexistente ou tentativa de excluir categoria vinculada a transações ativas.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-data-flow" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+      <div>
+        <span class="font-mono text-xs text-stone uppercase tracking-wider">05 // Ciclo de Vida da Informação</span>
+        <h2 class="text-2xl font-bold text-sand mt-1">Fluxo & Transformação de Dados</h2>
+      </div>
+
+      <div class="p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-obsidian border border-sand/60 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[11px] text-stone">ESTÁGIO 01 • ORIGEM</div>
+              <h4 class="text-sm font-bold text-sand mt-1">Input & FormModel</h4>
+              <p class="text-xs text-stone mt-2">Usuário preenche Reactive Form no Angular. Sanitização inicial e tipagem TypeScript.</p>
+            </div>
+            <div class="mt-4 pt-2 border-t border-stone/20 font-mono text-[11px] text-sand">
+              Formato: TS Interface / JSON
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-umber/40 border border-sand/70 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[11px] text-sand/80">ESTÁGIO 02 • BORDA API</div>
+              <h4 class="text-sm font-bold text-sand mt-1">Request DTO & Validação</h4>
+              <p class="text-xs text-sand/85 mt-2">Desserialização Jackson para DTO. Bean Validation verifica <code class="bg-obsidian px-1 rounded">@NotNull</code> e <code class="bg-obsidian px-1 rounded">@Positive</code>. <code class="bg-obsidian px-1 rounded">userId</code> é injetado via SecurityContext.</p>
+            </div>
+            <div class="mt-4 pt-2 border-t border-stone/30 font-mono text-[11px] text-sand">
+              Formato: TransactionRequestDTO
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-umber/60 border-2 border-sand flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[11px] text-sand">ESTÁGIO 03 • DOMÍNIO</div>
+              <h4 class="text-sm font-bold text-sand mt-1">Entity & Regras de Negócio</h4>
+              <p class="text-xs text-sand/90 mt-2">Mapper converte DTO para Entity. Valores convertidos para <code class="bg-obsidian px-1 rounded">BigDecimal</code>. Cálculo dinâmico de status <code class="bg-obsidian px-1 rounded">OVERDUE</code> (vencimento &lt; hoje).</p>
+            </div>
+            <div class="mt-4 pt-2 border-t border-stone/30 font-mono text-[11px] text-sand">
+              Formato: JPA Entity (UUID)
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-obsidian border border-stone flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[11px] text-stone">ESTÁGIO 04 • STORAGE & SAÍDA</div>
+              <h4 class="text-sm font-bold text-sand mt-1">PostgreSQL & Response DTO</h4>
+              <p class="text-xs text-stone mt-2">Persistência em <code class="text-sand">NUMERIC(15,2)</code>. Na leitura, Entity é convertida em ResponseDTO omitindo dados sensíveis.</p>
+            </div>
+            <div class="mt-4 pt-2 border-t border-stone/20 font-mono text-[11px] text-sand">
+              Formato: SQL Row → JSON
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 p-4 rounded-lg bg-umber/25 border border-stone/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="text-xs">
+            <span class="font-bold text-sand">Regra de Consistência de Saldo:</span>
+            <span class="text-stone ml-1">Saldo Realizado = Σ Receitas (<code class="text-sand">RECEIVED</code>) − Σ Despesas (<code class="text-sand">PAID</code>). Registros <code class="text-sand">CANCELED</code> são excluídos de todos os agregadores.</span>
+          </div>
+          <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-obsidian text-sand border border-stone/40 shrink-0">
+            Zero Floating-Point Error
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-erd" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+      <div>
+        <span class="font-mono text-xs text-stone uppercase tracking-wider">06 // Estrutura Relacional</span>
+        <h2 class="text-2xl font-bold text-sand mt-1">Modelagem do Banco de Dados (ERD)</h2>
+      </div>
+
+      <div class="p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+          
+          <div class="rounded-xl bg-obsidian border-2 border-sand overflow-hidden">
+            <div class="px-4 py-2.5 bg-umber border-b border-sand/50 flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-sand">users</span>
+              <span class="text-[10px] font-mono text-sand/80">Entidade Raiz</span>
+            </div>
+            <div class="p-3.5 font-mono text-xs space-y-1.5">
+              <div class="flex justify-between text-sand font-semibold">
+                <span>🔑 id</span><span class="text-stone">UUID (PK)</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>name</span><span class="text-stone">VARCHAR</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>email</span><span class="text-stone">VARCHAR UNIQUE</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>password_hash</span><span class="text-stone">VARCHAR</span>
+              </div>
+              <div class="flex justify-between text-stone text-[11px] pt-1 border-t border-stone/20">
+                <span>created_at / updated_at</span><span>TIMESTAMP</span>
+              </div>
+            </div>
+            <div class="px-3.5 py-2 bg-umber/20 border-t border-stone/20 text-[11px] text-stone">
+              Proprietário dos dados e credenciais de acesso.
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-obsidian border border-sand/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-umber/80 border-b border-stone/40 flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-sand">categories</span>
+              <span class="text-[10px] font-mono text-sand/80">1:N com users</span>
+            </div>
+            <div class="p-3.5 font-mono text-xs space-y-1.5">
+              <div class="flex justify-between text-sand font-semibold">
+                <span>🔑 id</span><span class="text-stone">UUID (PK)</span>
+              </div>
+              <div class="flex justify-between text-sand">
+                <span>🔗 user_id</span><span class="text-stone">UUID (FK)</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>name</span><span class="text-stone">VARCHAR</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>type</span><span class="text-stone">RECEITA | DESPESA</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>color</span><span class="text-stone">VARCHAR</span>
+              </div>
+              <div class="flex justify-between text-stone text-[11px] pt-1 border-t border-stone/20">
+                <span>created_at</span><span>TIMESTAMP</span>
+              </div>
+            </div>
+            <div class="px-3.5 py-2 bg-umber/20 border-t border-stone/20 text-[11px] text-stone">
+              Classificação visual e lógica por usuário.
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-obsidian border-2 border-sand overflow-hidden">
+            <div class="px-4 py-2.5 bg-umber border-b border-sand/50 flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-sand">transactions</span>
+              <span class="text-[10px] font-mono text-sand/80">Core Financeiro</span>
+            </div>
+            <div class="p-3.5 font-mono text-xs space-y-1.5">
+              <div class="flex justify-between text-sand font-semibold">
+                <span>🔑 id</span><span class="text-stone">UUID (PK)</span>
+              </div>
+              <div class="flex justify-between text-sand">
+                <span>🔗 user_id</span><span class="text-stone">UUID (FK)</span>
+              </div>
+              <div class="flex justify-between text-sand">
+                <span>🔗 category_id</span><span class="text-stone">UUID (FK)</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>description</span><span class="text-stone">VARCHAR</span>
+              </div>
+              <div class="flex justify-between text-sand font-semibold">
+                <span>amount</span><span class="text-sand">NUMERIC(15,2)</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>type</span><span class="text-stone">INCOME | EXPENSE</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>status</span><span class="text-stone">PENDING|PAID|REC...</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>transaction_date</span><span class="text-stone">DATE</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>due_date / paid_at</span><span class="text-stone">DATE / TS</span>
+              </div>
+              <div class="flex justify-between text-stone text-[11px]">
+                <span>payment_method / notes</span><span>VARCHAR / TEXT</span>
+              </div>
+            </div>
+            <div class="px-3.5 py-2 bg-umber/20 border-t border-stone/20 text-[11px] text-stone">
+              Movimentações financeiras (Receitas e Despesas).
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-obsidian border border-stone/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-umber/80 border-b border-stone/40 flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-sand">refresh_tokens</span>
+              <span class="text-[10px] font-mono text-sand/80">1:N com users</span>
+            </div>
+            <div class="p-3.5 font-mono text-xs space-y-1.5">
+              <div class="flex justify-between text-sand font-semibold">
+                <span>🔑 id</span><span class="text-stone">UUID (PK)</span>
+              </div>
+              <div class="flex justify-between text-sand">
+                <span>🔗 user_id</span><span class="text-stone">UUID (FK)</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>token_hash</span><span class="text-stone">VARCHAR</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>expires_at</span><span class="text-stone">TIMESTAMP</span>
+              </div>
+              <div class="flex justify-between text-sand/90">
+                <span>revoked_at</span><span class="text-stone">TIMESTAMP</span>
+              </div>
+              <div class="flex justify-between text-stone text-[11px] pt-1 border-t border-stone/20">
+                <span>created_at</span><span>TIMESTAMP</span>
+              </div>
+            </div>
+            <div class="px-3.5 py-2 bg-umber/20 border-t border-stone/20 text-[11px] text-stone">
+              Controle de sessão, rotação e revogação de tokens.
+            </div>
+          </div>
+
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-stone/25 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+          <div class="p-2.5 rounded bg-umber/20 border border-stone/25 text-stone">
+            <span class="text-sand">users (1) ── (N) categories</span><br>Isolamento de categorias por conta.
+          </div>
+          <div class="p-2.5 rounded bg-umber/20 border border-stone/25 text-stone">
+            <span class="text-sand">users (1) ── (N) transactions</span><br>Integridade referencial obrigatória.
+          </div>
+          <div class="p-2.5 rounded bg-umber/20 border border-stone/25 text-stone">
+            <span class="text-sand">categories (1) ── (N) transactions</span><br>Bloqueio de exclusão se houver vínculo.
+          </div>
+          <div class="p-2.5 rounded bg-umber/20 border border-stone/25 text-stone">
+            <span class="text-sand">users (1) ── (N) refresh_tokens</span><br>Permite logout e revogação seletiva.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-auth" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+      <div>
+        <span class="font-mono text-xs text-stone uppercase tracking-wider">07 // Segurança & Controle de Acesso</span>
+        <h2 class="text-2xl font-bold text-sand mt-1">Fluxo de Autenticação JWT & Isolamento Multi-Tenant</h2>
+      </div>
+
+      <div class="p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div class="p-3.5 rounded-lg bg-obsidian border border-sand/60">
+            <div class="font-mono text-[10px] text-stone">PASSO 01</div>
+            <div class="text-xs font-bold text-sand mt-1">Login UI</div>
+            <p class="text-[11px] text-stone mt-1">Usuário submete e-mail e senha via <code class="text-sand">POST /auth/login</code>.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-umber/40 border border-sand/60">
+            <div class="font-mono text-[10px] text-sand/80">PASSO 02</div>
+            <div class="text-xs font-bold text-sand mt-1">Rate Limit & Hash</div>
+            <p class="text-[11px] text-sand/85 mt-1">Verifica limite de tentativas e valida senha com BCrypt / Argon2id.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-umber/60 border border-sand">
+            <div class="font-mono text-[10px] text-sand/80">PASSO 03</div>
+            <div class="text-xs font-bold text-sand mt-1">Emissão de Tokens</div>
+            <p class="text-[11px] text-sand/85 mt-1">Gera Access Token (curto) + Refresh Token persistido em <code class="bg-obsidian px-1 rounded">refresh_tokens</code>.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-obsidian border border-sand/60">
+            <div class="font-mono text-[10px] text-stone">PASSO 04</div>
+            <div class="text-xs font-bold text-sand mt-1">Cookies Seguros</div>
+            <p class="text-[11px] text-stone mt-1">Retorna tokens via <code class="text-sand">HttpOnly, Secure, SameSite</code> + CSRF.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-umber/40 border border-sand/60">
+            <div class="font-mono text-[10px] text-sand/80">PASSO 05</div>
+            <div class="text-xs font-bold text-sand mt-1">Guard & Interceptor</div>
+            <p class="text-[11px] text-sand/85 mt-1">Angular libera rota privada e anexa credenciais nas requisições seguintes.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-umber/60 border border-sand">
+            <div class="font-mono text-[10px] text-sand/80">PASSO 06</div>
+            <div class="text-xs font-bold text-sand mt-1">Rotação (/refresh)</div>
+            <p class="text-[11px] text-sand/85 mt-1">Ao expirar Access Token, <code class="bg-obsidian px-1 rounded">POST /auth/refresh</code> rotaciona e revoga o anterior.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div class="p-4 rounded-lg bg-umber/25 border border-stone/30">
+            <div class="text-xs font-bold text-sand font-mono">ISOLAMENTO ESTRITO DE DADOS</div>
+            <p class="text-xs text-stone mt-1.5">O Backend nunca confia em <code class="text-sand">userId</code> enviado no payload. Todas as queries JPA filtram obrigatoriamente pelo ID extraído do contexto autenticado.</p>
+          </div>
+          <div class="p-4 rounded-lg bg-umber/25 border border-stone/30">
+            <div class="text-xs font-bold text-sand font-mono">RECUPERAÇÃO & LOGOUT</div>
+            <p class="text-xs text-stone mt-1.5"><code class="text-sand">/auth/forgot-password</code> gera token temporário; <code class="text-sand">/auth/logout</code> preenche <code class="text-sand">revoked_at</code> invalidando a sessão no banco.</p>
+          </div>
+          <div class="p-4 rounded-lg bg-umber/25 border border-stone/30">
+            <div class="text-xs font-bold text-sand font-mono">PROTEÇÃO CONTRA INJEÇÃO</div>
+            <p class="text-xs text-stone mt-1.5">Uso exclusivo de Spring Data JPA com consultas parametrizadas, sanitização de logs e variáveis de ambiente (<code class="text-sand">.env</code>).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-infra" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="font-mono text-xs text-stone uppercase tracking-wider">08 // Ambiente de Execução</span>
+          <h2 class="text-2xl font-bold text-sand mt-1">Infraestrutura & Deploy (Docker Compose)</h2>
+        </div>
+        <span class="text-xs font-mono text-stone">VPS Linux: 2 vCPUs • 4GB RAM • 40GB SSD</span>
+      </div>
+
+      <div class="p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
+        <div class="border-2 border-dashed border-stone/40 rounded-xl p-5 relative">
+          <div class="absolute -top-3 left-4 bg-obsidian px-2 font-mono text-xs text-sand">
+            HOST VPS LINUX • DOCKER NETWORK INTERNA
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mt-2">
+            <div class="lg:col-span-3 p-4 rounded-xl bg-obsidian border border-sand text-center">
+              <div class="font-mono text-[10px] text-stone">TRÁFEGO EXTERNO</div>
+              <div class="text-sm font-bold text-sand mt-1">Internet / Cliente</div>
+              <div class="text-xs text-sand mt-1 font-mono">Porta 443 (HTTPS)</div>
+              <div class="text-[11px] text-stone mt-1">SSL via Certbot / Caddy</div>
+            </div>
+
+            <div class="lg:col-span-1 text-center font-mono text-sand">
+              <span class="hidden lg:inline">──▶</span>
+              <span class="lg:hidden">↓</span>
+            </div>
+
+            <div class="lg:col-span-3 p-4 rounded-xl bg-umber border-2 border-sand text-center">
+              <div class="font-mono text-[10px] text-sand/80">CONTAINER 01</div>
+              <div class="text-sm font-bold text-sand mt-1">Nginx Reverse Proxy</div>
+              <div class="text-xs text-sand/90 mt-1">Serve Build Estático Angular</div>
+              <div class="text-[11px] text-sand/75 mt-1 font-mono">/api/* → proxy_pass :8080</div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-4 rounded-xl bg-umber/60 border border-sand flex items-center justify-between">
+                <div>
+                  <div class="font-mono text-[10px] text-sand/80">CONTAINER 02 • REDE PRIVADA</div>
+                  <div class="text-sm font-bold text-sand">Spring Boot API</div>
+                  <div class="text-xs text-sand/80">Porta interna 8080 (Não exposta) + Actuator</div>
+                </div>
+                <span class="font-mono text-xs px-2 py-1 rounded bg-obsidian text-sand border border-stone/40">JVM</span>
+              </div>
+
+              <div class="flex justify-center font-mono text-xs text-sand">
+                <span>↕ JDBC (Rede Interna Docker)</span>
+              </div>
+
+              <div class="p-4 rounded-xl bg-obsidian border border-stone flex items-center justify-between">
+                <div>
+                  <div class="font-mono text-[10px] text-stone">CONTAINER 03 • ISOLADO</div>
+                  <div class="text-sm font-bold text-sand">PostgreSQL Database</div>
+                  <div class="text-xs text-stone">Porta 5432 fechada ao exterior • Volume Persistente</div>
+                </div>
+                <span class="font-mono text-xs px-2 py-1 rounded bg-umber text-sand border border-stone/40">PGDATA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-umber/20 border border-stone/25">
+            <span class="font-bold text-sand block">Migrations Automatizadas</span>
+            <span class="text-stone">Flyway executa scripts SQL (<code class="text-sand">db/migration</code>) na inicialização do container Spring Boot.</span>
+          </div>
+          <div class="p-3 rounded-lg bg-umber/20 border border-stone/25">
+            <span class="font-bold text-sand block">Estratégia de Backup</span>
+            <span class="text-stone">Dump diário automatizado do PostgreSQL com armazenamento externo fora da VPS e testes de restore.</span>
+          </div>
+          <div class="p-3 rounded-lg bg-umber/20 border border-stone/25">
+            <span class="font-bold text-sand block">Observabilidade</span>
+            <span class="text-stone">Health checks via Spring Boot Actuator e logs estruturados sem exposição de credenciais.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-consolidated" class="doc-section space-y-6 pt-6 border-t border-stone/25 pb-12">
+      <div>
+        <span class="font-mono text-xs text-stone uppercase tracking-wider">09 // Mapa Arquitetural Completo</span>
+        <h2 class="text-2xl font-bold text-sand mt-1">Visão Consolidada End-to-End</h2>
+      </div>
+
+      <div class="p-6 rounded-xl bg-obsidian border-2 border-sand/60 grid-bg space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-stretch">
+          
+          <div class="lg:col-span-3 p-4 rounded-xl bg-obsidian border border-sand flex flex-col justify-between space-y-3">
+            <div>
+              <div class="text-[10px] font-mono text-stone uppercase">1. Cliente & Edge</div>
+              <div class="text-sm font-bold text-sand mt-0.5">Usuário → Nginx → Angular</div>
+            </div>
+            <div class="space-y-1.5 text-[11px] font-mono">
+              <div class="p-2 rounded bg-umber/30 border border-stone/30 text-sand">• HTTPS / TLS Termination</div>
+              <div class="p-2 rounded bg-umber/30 border border-stone/30 text-sand">• AuthGuard & HttpInterceptor</div>
+              <div class="p-2 rounded bg-umber/30 border border-stone/30 text-sand">• Módulos: Auth, Dash, Tx, Cat, Rep</div>
+            </div>
+            <div class="text-[10px] font-mono text-stone pt-2 border-t border-stone/20">
+              Cookies HttpOnly + JSON Payload
+            </div>
+          </div>
+
+          <div class="lg:col-span-1 flex items-center justify-center font-mono text-sand text-sm">
+            <span class="hidden lg:inline">══▶</span>
+            <span class="lg:hidden">↓</span>
+          </div>
+
+          <div class="lg:col-span-4 p-4 rounded-xl bg-umber/50 border-2 border-sand flex flex-col justify-between space-y-3">
+            <div>
+              <div class="text-[10px] font-mono text-sand/80 uppercase">2. Monólito Modular Spring Boot</div>
+              <div class="text-sm font-bold text-sand mt-0.5">API REST (/api/v1)</div>
+            </div>
+            <div class="space-y-1.5 text-[11px] font-mono">
+              <div class="p-2 rounded bg-obsidian border border-stone/40 text-sand">1. Security: JWT + User Principal</div>
+              <div class="p-2 rounded bg-obsidian border border-stone/40 text-sand">2. Controller: DTO + Bean Validation</div>
+              <div class="p-2 rounded bg-obsidian border border-sand text-sand">3. Service: Regras, BigDecimal, Ownership</div>
+              <div class="p-2 rounded bg-obsidian border border-stone/40 text-sand">4. Repository: Spring Data JPA</div>
+            </div>
+            <div class="text-[10px] font-mono text-sand/80 pt-2 border-t border-stone/30">
+              @Transactional + GlobalExceptionHandler
+            </div>
+          </div>
+
+          <div class="lg:col-span-1 flex items-center justify-center font-mono text-sand text-sm">
+            <span class="hidden lg:inline">══▶</span>
+            <span class="lg:hidden">↓</span>
+          </div>
+
+          <div class="lg:col-span-2 p-4 rounded-xl bg-obsidian border border-stone flex flex-col justify-between space-y-3">
+            <div>
+              <div class="text-[10px] font-mono text-stone uppercase">3. Dados & Ops</div>
+              <div class="text-sm font-bold text-sand mt-0.5">PostgreSQL</div>
+            </div>
+            <div class="space-y-1.5 text-[11px] font-mono">
+              <div class="p-2 rounded bg-umber/25 border border-stone/30 text-sand">• users</div>
+              <div class="p-2 rounded bg-umber/25 border border-stone/30 text-sand">• categories</div>
+              <div class="p-2 rounded bg-umber/25 border border-stone/30 text-sand">• transactions</div>
+              <div class="p-2 rounded bg-umber/25 border border-stone/30 text-sand">• refresh_tokens</div>
+            </div>
+            <div class="text-[10px] font-mono text-stone pt-2 border-t border-stone/20">
+              Flyway + Backup Diário
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Dados -->
+  <script defer src="src/data/flows.data.js"></script>
+  <script defer src="src/data/sequences.data.js"></script>
+
+  <!-- Utilitários e Módulos -->
+  <script defer src="src/js/utils/dom.js"></script>
+  <script defer src="src/js/modules/navigation.js"></script>
+  <script defer src="src/js/modules/flow-simulator.js"></script>
+  <script defer src="src/js/modules/sequence-diagram.js"></script>
+
+  <!-- Bootstrap -->
+  <script defer src="src/js/main.js"></script>
+</body>
+</html>

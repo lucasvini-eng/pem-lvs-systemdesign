@@ -1,0 +1,13 @@
+# Dependências e builds
+node_modules/
+dist/
+build/
+
+# Arquivos de sistema e IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
