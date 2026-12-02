@@ -4,6 +4,7 @@
 
   const BACKEND_LAYERS = new Set(['BACKEND', 'CONTROLLER', 'SERVICE', 'REPOSITORY']);
   const SIMULATION_STEP_MS = 650;
+  const MOBILE_SCROLL_BREAKPOINT_PX = 640;
 
   /**
    * Retorna as classes de borda/fundo conforme a camada da etapa.
@@ -18,6 +19,22 @@
       return 'bg-obsidian border-stone';
     }
     return 'bg-obsidian border-stone/50';
+  }
+
+  /**
+   * Destaca uma etapa e, em telas pequenas, garante visibilidade durante a simulação.
+   * @param {NodeListOf<Element>} cards
+   * @param {number} index
+   */
+  function highlightStep(cards, index) {
+    cards.forEach((card) => card.classList.remove('step-active'));
+    const activeCard = cards[index];
+    if (!activeCard) return;
+
+    activeCard.classList.add('step-active');
+    if (window.innerWidth < MOBILE_SCROLL_BREAKPOINT_PX) {
+      activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
 
   /**
@@ -63,7 +80,7 @@
                 <span class="font-mono text-[10px] tracking-wider text-stone">${step.layer}</span>
               </div>
               <div class="text-xs font-bold text-sand">${step.title}</div>
-              <p class="text-[11px] text-stone mt-1 leading-relaxed">${step.desc}</p>
+              <p class="text-[11px] text-stone mt-1 leading-relaxed break-words">${step.desc}</p>
             </div>
           </div>
         `
@@ -84,16 +101,15 @@
         const cards = document.querySelectorAll('.flow-step-card');
         if (!cards.length) return;
 
-        cards.forEach((card) => card.classList.remove('step-active'));
         let current = 0;
-        cards[0].classList.add('step-active');
+        highlightStep(cards, current);
 
         simulationInterval = setInterval(() => {
-          cards.forEach((card) => card.classList.remove('step-active'));
           current += 1;
           if (current < cards.length) {
-            cards[current].classList.add('step-active');
+            highlightStep(cards, current);
           } else {
+            cards.forEach((card) => card.classList.remove('step-active'));
             stopSimulation();
           }
         }, SIMULATION_STEP_MS);

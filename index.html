@@ -13,22 +13,40 @@
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row selection:bg-umber selection:text-sand">
 
-  <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-obsidian border-b border-stone/30 sticky top-0 z-50">
-    <div class="flex items-center gap-2.5">
-      <div class="w-3 h-3 rounded-sm bg-sand"></div>
-      <span class="font-mono text-xs uppercase tracking-widest text-sand font-semibold">SYS.ARCH // v1.0</span>
+  <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-obsidian/95 backdrop-blur border-b border-stone/30 sticky top-0 z-30">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-3 h-3 rounded-sm bg-sand shrink-0"></div>
+      <span class="font-mono text-xs uppercase tracking-widest text-sand font-semibold truncate">SYS.ARCH // v1.0</span>
     </div>
-    <button id="mobile-menu-btn" class="px-3 py-1.5 rounded bg-umber text-sand text-xs font-medium border border-stone/40">
+    <button
+      id="mobile-menu-btn"
+      type="button"
+      aria-controls="sidebar"
+      aria-expanded="false"
+      class="px-3 py-1.5 rounded bg-umber text-sand text-xs font-medium border border-stone/40 shrink-0"
+    >
       Navegação
     </button>
   </header>
 
-  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-obsidian border-r border-stone/30 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0">
-    <div>
-      <div class="p-6 border-b border-stone/25">
-        <div class="flex items-center gap-2 text-xs font-mono text-stone mb-2">
-          <span class="inline-block w-2 h-2 rounded-full bg-sand"></span>
-          <span>ARCHITECTURE BLUEPRINT</span>
+  <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm hidden lg:hidden" aria-hidden="true"></div>
+
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-[100dvh] w-[min(18rem,85vw)] lg:w-72 bg-obsidian border-r border-stone/30 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0">
+    <div class="flex flex-col flex-1 min-h-0">
+      <div class="p-5 sm:p-6 border-b border-stone/25 shrink-0">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2 text-xs font-mono text-stone">
+            <span class="inline-block w-2 h-2 rounded-full bg-sand"></span>
+            <span>ARCHITECTURE BLUEPRINT</span>
+          </div>
+          <button
+            id="mobile-menu-close-btn"
+            type="button"
+            aria-label="Fechar navegação"
+            class="lg:hidden px-2 py-1 rounded bg-umber/60 text-sand text-xs font-mono border border-stone/40"
+          >
+            ✕
+          </button>
         </div>
         <h1 class="text-base font-bold text-sand leading-snug">
           Sistema de Gestão de Pagamentos e Gastos
@@ -36,7 +54,7 @@
         <p class="text-xs text-stone mt-1 font-mono">Monólito Modular • REST API</p>
       </div>
 
-      <nav class="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-190px)]" id="nav-menu">
+      <nav class="p-3 space-y-1 overflow-y-auto flex-1 min-h-0" id="nav-menu">
         <button data-target="sec-overview" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-medium transition-all bg-umber text-sand border border-sand/40">
           <span class="font-mono text-[11px] opacity-75">01</span>
           <span>Visão Geral</span>
@@ -76,7 +94,7 @@
       </nav>
     </div>
 
-    <div class="p-4 border-t border-stone/25 bg-obsidian">
+    <div class="p-4 border-t border-stone/25 bg-obsidian shrink-0">
       <div class="text-[11px] font-mono text-stone space-y-1">
         <div class="flex justify-between">
           <span>FRONTEND</span>
@@ -94,11 +112,11 @@
     </div>
   </aside>
 
-  <main class="flex-1 min-w-0 p-4 sm:p-8 lg:p-10 max-w-7xl mx-auto space-y-12">
+  <main class="flex-1 min-w-0 p-4 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto space-y-8 sm:space-y-12">
 
-    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-stone/30">
-      <div class="flex flex-wrap items-center gap-4 text-xs font-mono">
-        <span class="text-stone">LEGENDA DE CAMADAS:</span>
+    <div class="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-stone/30">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono">
+        <span class="text-stone w-full sm:w-auto">LEGENDA DE CAMADAS:</span>
         <div class="flex items-center gap-1.5">
           <span class="w-3 h-3 rounded bg-obsidian border border-sand"></span>
           <span class="text-sand">Cliente / Frontend</span>
@@ -117,11 +135,11 @@
       </div>
     </div>
 
-    <section id="sec-overview" class="doc-section space-y-6">
+    <section id="sec-overview" class="doc-section scroll-mt-16 lg:scroll-mt-6 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <span class="font-mono text-xs text-stone uppercase tracking-wider">01 // Contexto do Sistema</span>
-          <h2 class="text-2xl font-bold text-sand mt-1">Visão Geral da Arquitetura</h2>
+          <h2 class="text-xl sm:text-2xl font-bold text-sand mt-1">Visão Geral da Arquitetura</h2>
         </div>
         <span class="text-xs font-mono px-2.5 py-1 rounded bg-umber text-sand border border-stone/40 w-fit">MVP Monolítico Modular</span>
       </div>
@@ -141,8 +159,8 @@
         </div>
       </div>
 
-      <div class="p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
-        <div class="text-xs font-mono text-stone mb-6 flex items-center justify-between">
+      <div class="p-4 sm:p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
+        <div class="text-xs font-mono text-stone mb-5 sm:mb-6 flex flex-wrap items-center justify-between gap-2">
           <span>DIAGRAMA DE TOPOLOGIA DE ALTO NÍVEL</span>
           <span class="text-sand">HTTPS / JSON</span>
         </div>
@@ -207,10 +225,10 @@
       </div>
     </section>
 
-    <section id="sec-architecture" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+    <section id="sec-architecture" class="doc-section scroll-mt-16 lg:scroll-mt-6 space-y-6 pt-6 border-t border-stone/25">
       <div>
         <span class="font-mono text-xs text-stone uppercase tracking-wider">02 // Separação de Responsabilidades</span>
-        <h2 class="text-2xl font-bold text-sand mt-1">Arquitetura da Aplicação em 3 Camadas</h2>
+        <h2 class="text-xl sm:text-2xl font-bold text-sand mt-1">Arquitetura da Aplicação em 3 Camadas</h2>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -298,45 +316,45 @@
       </div>
     </section>
 
-    <section id="sec-user-flows" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+    <section id="sec-user-flows" class="doc-section scroll-mt-16 lg:scroll-mt-6 space-y-6 pt-6 border-t border-stone/25">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span class="font-mono text-xs text-stone uppercase tracking-wider">03 // Jornada Ponta a Ponta</span>
-          <h2 class="text-2xl font-bold text-sand mt-1">Fluxos de Interação do Usuário (11 Etapas)</h2>
+          <h2 class="text-xl sm:text-2xl font-bold text-sand mt-1">Fluxos de Interação do Usuário (11 Etapas)</h2>
         </div>
-        <button id="btn-simulate-flow" class="px-4 py-2 rounded-lg bg-umber hover:bg-umber/80 text-sand text-xs font-mono border border-sand/50 transition-all flex items-center gap-2 w-fit">
+        <button id="btn-simulate-flow" type="button" class="px-4 py-2.5 sm:py-2 rounded-lg bg-umber hover:bg-umber/80 text-sand text-xs font-mono border border-sand/50 transition-all flex items-center justify-center gap-2 w-full sm:w-fit">
           <span>▶ Simular Execução Passo a Passo</span>
         </button>
       </div>
 
-      <div class="flex flex-wrap gap-2" id="flow-tabs">
-        <button data-flow="income" class="flow-tab px-3.5 py-2 rounded-lg text-xs font-medium bg-umber text-sand border border-sand transition-all">
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" id="flow-tabs">
+        <button data-flow="income" type="button" class="flow-tab px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-lg text-xs font-medium text-left sm:text-center bg-umber text-sand border border-sand transition-all">
           1. Cadastrar Receita
         </button>
-        <button data-flow="expense" class="flow-tab px-3.5 py-2 rounded-lg text-xs font-medium bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
+        <button data-flow="expense" type="button" class="flow-tab px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-lg text-xs font-medium text-left sm:text-center bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
           2. Cadastrar Despesa
         </button>
-        <button data-flow="payment" class="flow-tab px-3.5 py-2 rounded-lg text-xs font-medium bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
+        <button data-flow="payment" type="button" class="flow-tab px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-lg text-xs font-medium text-left sm:text-center bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
           3. Registrar Pagamento
         </button>
-        <button data-flow="dashboard" class="flow-tab px-3.5 py-2 rounded-lg text-xs font-medium bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
+        <button data-flow="dashboard" type="button" class="flow-tab px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-lg text-xs font-medium text-left sm:text-center bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
           4. Consultar Dashboard
         </button>
-        <button data-flow="category" class="flow-tab px-3.5 py-2 rounded-lg text-xs font-medium bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
+        <button data-flow="category" type="button" class="flow-tab px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-lg text-xs font-medium text-left sm:text-center bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
           5. Gerenciar Categorias
         </button>
-        <button data-flow="reports" class="flow-tab px-3.5 py-2 rounded-lg text-xs font-medium bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
+        <button data-flow="reports" type="button" class="flow-tab px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-lg text-xs font-medium text-left sm:text-center bg-obsidian text-stone border border-stone/40 hover:text-sand transition-all">
           6. Emitir Relatórios
         </button>
       </div>
 
-      <div class="p-5 sm:p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-stone/25">
+      <div class="p-4 sm:p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-stone/25">
           <div>
             <h3 id="flow-title" class="text-base font-bold text-sand">Fluxo: Cadastro de Nova Receita</h3>
             <p id="flow-subtitle" class="text-xs text-stone mt-0.5">Registro de entrada financeira com vinculação de categoria e status.</p>
           </div>
-          <div id="flow-endpoint" class="font-mono text-xs px-3 py-1 rounded bg-umber text-sand border border-sand/40">
+          <div id="flow-endpoint" class="font-mono text-[11px] sm:text-xs px-3 py-1 rounded bg-umber text-sand border border-sand/40 w-fit max-w-full break-all sm:break-normal">
             POST /api/v1/transactions
           </div>
         </div>
@@ -346,38 +364,44 @@
       </div>
     </section>
 
-    <section id="sec-backend-seq" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+    <section id="sec-backend-seq" class="doc-section scroll-mt-16 lg:scroll-mt-6 space-y-6 pt-6 border-t border-stone/25">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span class="font-mono text-xs text-stone uppercase tracking-wider">04 // Processamento Interno</span>
-          <h2 class="text-2xl font-bold text-sand mt-1">Diagrama de Sequência do Backend</h2>
+          <h2 class="text-xl sm:text-2xl font-bold text-sand mt-1">Diagrama de Sequência do Backend</h2>
         </div>
 
-        <div class="flex flex-wrap gap-2" id="seq-tabs">
-          <button data-seq="create-tx" class="seq-tab px-3 py-1.5 rounded-lg text-xs font-mono bg-umber text-sand border border-sand">
+        <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2" id="seq-tabs">
+          <button data-seq="create-tx" type="button" class="seq-tab px-3 py-2 sm:py-1.5 rounded-lg text-xs font-mono text-left sm:text-center bg-umber text-sand border border-sand">
             POST /transactions
           </button>
-          <button data-seq="pay-tx" class="seq-tab px-3 py-1.5 rounded-lg text-xs font-mono bg-obsidian text-stone border border-stone/40 hover:text-sand">
+          <button data-seq="pay-tx" type="button" class="seq-tab px-3 py-2 sm:py-1.5 rounded-lg text-xs font-mono text-left sm:text-center bg-obsidian text-stone border border-stone/40 hover:text-sand">
             PATCH /transactions/{id}/pay
           </button>
-          <button data-seq="dash-sum" class="seq-tab px-3 py-1.5 rounded-lg text-xs font-mono bg-obsidian text-stone border border-stone/40 hover:text-sand">
+          <button data-seq="dash-sum" type="button" class="seq-tab px-3 py-2 sm:py-1.5 rounded-lg text-xs font-mono text-left sm:text-center bg-obsidian text-stone border border-stone/40 hover:text-sand">
             GET /dashboard/summary
           </button>
         </div>
       </div>
 
-      <div class="p-5 sm:p-6 rounded-xl bg-obsidian border border-stone/40 overflow-x-auto">
-        <div class="min-w-[760px]">
-          <div class="grid grid-cols-6 gap-2 text-center pb-4 border-b border-stone/30 font-mono text-xs">
-            <div class="p-2 rounded bg-obsidian border border-sand text-sand font-bold">Angular Client</div>
-            <div class="p-2 rounded bg-umber border border-sand/60 text-sand font-bold">Security Filter</div>
-            <div class="p-2 rounded bg-umber border border-sand/60 text-sand font-bold">TxController</div>
-            <div class="p-2 rounded bg-umber border border-sand text-sand font-bold">TxService</div>
-            <div class="p-2 rounded bg-umber border border-sand/60 text-sand font-bold">TxRepository</div>
-            <div class="p-2 rounded bg-obsidian border border-stone text-sand font-bold">PostgreSQL</div>
-          </div>
+      <div class="p-4 sm:p-6 rounded-xl bg-obsidian border border-stone/40">
+        <!-- Visão Mobile em Timeline Vertical -->
+        <div id="sequence-diagram-mobile" class="md:hidden space-y-2.5"></div>
 
-          <div id="sequence-diagram-body" class="py-4 space-y-3 relative">
+        <!-- Visão Desktop/Tablet em Raias de Sequência -->
+        <div class="hidden md:block overflow-x-auto">
+          <div class="min-w-[760px]">
+            <div class="grid grid-cols-6 gap-2 text-center pb-4 border-b border-stone/30 font-mono text-xs">
+              <div class="p-2 rounded bg-obsidian border border-sand text-sand font-bold">Angular Client</div>
+              <div class="p-2 rounded bg-umber border border-sand/60 text-sand font-bold">Security Filter</div>
+              <div class="p-2 rounded bg-umber border border-sand/60 text-sand font-bold">TxController</div>
+              <div class="p-2 rounded bg-umber border border-sand text-sand font-bold">TxService</div>
+              <div class="p-2 rounded bg-umber border border-sand/60 text-sand font-bold">TxRepository</div>
+              <div class="p-2 rounded bg-obsidian border border-stone text-sand font-bold">PostgreSQL</div>
+            </div>
+
+            <div id="sequence-diagram-body" class="py-4 space-y-3 relative">
+            </div>
           </div>
         </div>
       </div>
@@ -398,13 +422,13 @@
       </div>
     </section>
 
-    <section id="sec-data-flow" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+    <section id="sec-data-flow" class="doc-section scroll-mt-16 lg:scroll-mt-6 space-y-6 pt-6 border-t border-stone/25">
       <div>
         <span class="font-mono text-xs text-stone uppercase tracking-wider">05 // Ciclo de Vida da Informação</span>
-        <h2 class="text-2xl font-bold text-sand mt-1">Fluxo & Transformação de Dados</h2>
+        <h2 class="text-xl sm:text-2xl font-bold text-sand mt-1">Fluxo & Transformação de Dados</h2>
       </div>
 
-      <div class="p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
+      <div class="p-4 sm:p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div class="p-4 rounded-xl bg-obsidian border border-sand/60 flex flex-col justify-between">
             <div>
@@ -463,35 +487,35 @@
       </div>
     </section>
 
-    <section id="sec-erd" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+    <section id="sec-erd" class="doc-section scroll-mt-16 lg:scroll-mt-6 space-y-6 pt-6 border-t border-stone/25">
       <div>
         <span class="font-mono text-xs text-stone uppercase tracking-wider">06 // Estrutura Relacional</span>
-        <h2 class="text-2xl font-bold text-sand mt-1">Modelagem do Banco de Dados (ERD)</h2>
+        <h2 class="text-xl sm:text-2xl font-bold text-sand mt-1">Modelagem do Banco de Dados (ERD)</h2>
       </div>
 
-      <div class="p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
+      <div class="p-4 sm:p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
           
           <div class="rounded-xl bg-obsidian border-2 border-sand overflow-hidden">
-            <div class="px-4 py-2.5 bg-umber border-b border-sand/50 flex items-center justify-between">
+            <div class="px-4 py-2.5 bg-umber border-b border-sand/50 flex items-center justify-between gap-2">
               <span class="font-mono text-xs font-bold text-sand">users</span>
-              <span class="text-[10px] font-mono text-sand/80">Entidade Raiz</span>
+              <span class="text-[10px] font-mono text-sand/80 shrink-0">Entidade Raiz</span>
             </div>
             <div class="p-3.5 font-mono text-xs space-y-1.5">
-              <div class="flex justify-between text-sand font-semibold">
-                <span>🔑 id</span><span class="text-stone">UUID (PK)</span>
+              <div class="flex justify-between gap-2 text-sand font-semibold">
+                <span>🔑 id</span><span class="text-stone text-right shrink-0">UUID (PK)</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>name</span><span class="text-stone">VARCHAR</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>name</span><span class="text-stone text-right shrink-0">VARCHAR</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>email</span><span class="text-stone">VARCHAR UNIQUE</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>email</span><span class="text-stone text-right shrink-0">VARCHAR UNIQUE</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>password_hash</span><span class="text-stone">VARCHAR</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>password_hash</span><span class="text-stone text-right shrink-0">VARCHAR</span>
               </div>
-              <div class="flex justify-between text-stone text-[11px] pt-1 border-t border-stone/20">
-                <span>created_at / updated_at</span><span>TIMESTAMP</span>
+              <div class="flex justify-between gap-2 text-stone text-[11px] pt-1 border-t border-stone/20">
+                <span>created_at / updated_at</span><span class="text-right shrink-0">TIMESTAMP</span>
               </div>
             </div>
             <div class="px-3.5 py-2 bg-umber/20 border-t border-stone/20 text-[11px] text-stone">
@@ -500,28 +524,28 @@
           </div>
 
           <div class="rounded-xl bg-obsidian border border-sand/70 overflow-hidden">
-            <div class="px-4 py-2.5 bg-umber/80 border-b border-stone/40 flex items-center justify-between">
+            <div class="px-4 py-2.5 bg-umber/80 border-b border-stone/40 flex items-center justify-between gap-2">
               <span class="font-mono text-xs font-bold text-sand">categories</span>
-              <span class="text-[10px] font-mono text-sand/80">1:N com users</span>
+              <span class="text-[10px] font-mono text-sand/80 shrink-0">1:N com users</span>
             </div>
             <div class="p-3.5 font-mono text-xs space-y-1.5">
-              <div class="flex justify-between text-sand font-semibold">
-                <span>🔑 id</span><span class="text-stone">UUID (PK)</span>
+              <div class="flex justify-between gap-2 text-sand font-semibold">
+                <span>🔑 id</span><span class="text-stone text-right shrink-0">UUID (PK)</span>
               </div>
-              <div class="flex justify-between text-sand">
-                <span>🔗 user_id</span><span class="text-stone">UUID (FK)</span>
+              <div class="flex justify-between gap-2 text-sand">
+                <span>🔗 user_id</span><span class="text-stone text-right shrink-0">UUID (FK)</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>name</span><span class="text-stone">VARCHAR</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>name</span><span class="text-stone text-right shrink-0">VARCHAR</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>type</span><span class="text-stone">RECEITA | DESPESA</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>type</span><span class="text-stone text-right shrink-0">RECEITA | DESPESA</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>color</span><span class="text-stone">VARCHAR</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>color</span><span class="text-stone text-right shrink-0">VARCHAR</span>
               </div>
-              <div class="flex justify-between text-stone text-[11px] pt-1 border-t border-stone/20">
-                <span>created_at</span><span>TIMESTAMP</span>
+              <div class="flex justify-between gap-2 text-stone text-[11px] pt-1 border-t border-stone/20">
+                <span>created_at</span><span class="text-right shrink-0">TIMESTAMP</span>
               </div>
             </div>
             <div class="px-3.5 py-2 bg-umber/20 border-t border-stone/20 text-[11px] text-stone">
@@ -530,40 +554,40 @@
           </div>
 
           <div class="rounded-xl bg-obsidian border-2 border-sand overflow-hidden">
-            <div class="px-4 py-2.5 bg-umber border-b border-sand/50 flex items-center justify-between">
+            <div class="px-4 py-2.5 bg-umber border-b border-sand/50 flex items-center justify-between gap-2">
               <span class="font-mono text-xs font-bold text-sand">transactions</span>
-              <span class="text-[10px] font-mono text-sand/80">Core Financeiro</span>
+              <span class="text-[10px] font-mono text-sand/80 shrink-0">Core Financeiro</span>
             </div>
             <div class="p-3.5 font-mono text-xs space-y-1.5">
-              <div class="flex justify-between text-sand font-semibold">
-                <span>🔑 id</span><span class="text-stone">UUID (PK)</span>
+              <div class="flex justify-between gap-2 text-sand font-semibold">
+                <span>🔑 id</span><span class="text-stone text-right shrink-0">UUID (PK)</span>
               </div>
-              <div class="flex justify-between text-sand">
-                <span>🔗 user_id</span><span class="text-stone">UUID (FK)</span>
+              <div class="flex justify-between gap-2 text-sand">
+                <span>🔗 user_id</span><span class="text-stone text-right shrink-0">UUID (FK)</span>
               </div>
-              <div class="flex justify-between text-sand">
-                <span>🔗 category_id</span><span class="text-stone">UUID (FK)</span>
+              <div class="flex justify-between gap-2 text-sand">
+                <span>🔗 category_id</span><span class="text-stone text-right shrink-0">UUID (FK)</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>description</span><span class="text-stone">VARCHAR</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>description</span><span class="text-stone text-right shrink-0">VARCHAR</span>
               </div>
-              <div class="flex justify-between text-sand font-semibold">
-                <span>amount</span><span class="text-sand">NUMERIC(15,2)</span>
+              <div class="flex justify-between gap-2 text-sand font-semibold">
+                <span>amount</span><span class="text-sand text-right shrink-0">NUMERIC(15,2)</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>type</span><span class="text-stone">INCOME | EXPENSE</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>type</span><span class="text-stone text-right shrink-0">INCOME | EXPENSE</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>status</span><span class="text-stone">PENDING|PAID|REC...</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>status</span><span class="text-stone text-right shrink-0">PENDING|PAID|REC...</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>transaction_date</span><span class="text-stone">DATE</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>transaction_date</span><span class="text-stone text-right shrink-0">DATE</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>due_date / paid_at</span><span class="text-stone">DATE / TS</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>due_date / paid_at</span><span class="text-stone text-right shrink-0">DATE / TS</span>
               </div>
-              <div class="flex justify-between text-stone text-[11px]">
-                <span>payment_method / notes</span><span>VARCHAR / TEXT</span>
+              <div class="flex justify-between gap-2 text-stone text-[11px]">
+                <span>payment_method / notes</span><span class="text-right shrink-0">VARCHAR / TEXT</span>
               </div>
             </div>
             <div class="px-3.5 py-2 bg-umber/20 border-t border-stone/20 text-[11px] text-stone">
@@ -572,28 +596,28 @@
           </div>
 
           <div class="rounded-xl bg-obsidian border border-stone/70 overflow-hidden">
-            <div class="px-4 py-2.5 bg-umber/80 border-b border-stone/40 flex items-center justify-between">
+            <div class="px-4 py-2.5 bg-umber/80 border-b border-stone/40 flex items-center justify-between gap-2">
               <span class="font-mono text-xs font-bold text-sand">refresh_tokens</span>
-              <span class="text-[10px] font-mono text-sand/80">1:N com users</span>
+              <span class="text-[10px] font-mono text-sand/80 shrink-0">1:N com users</span>
             </div>
             <div class="p-3.5 font-mono text-xs space-y-1.5">
-              <div class="flex justify-between text-sand font-semibold">
-                <span>🔑 id</span><span class="text-stone">UUID (PK)</span>
+              <div class="flex justify-between gap-2 text-sand font-semibold">
+                <span>🔑 id</span><span class="text-stone text-right shrink-0">UUID (PK)</span>
               </div>
-              <div class="flex justify-between text-sand">
-                <span>🔗 user_id</span><span class="text-stone">UUID (FK)</span>
+              <div class="flex justify-between gap-2 text-sand">
+                <span>🔗 user_id</span><span class="text-stone text-right shrink-0">UUID (FK)</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>token_hash</span><span class="text-stone">VARCHAR</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>token_hash</span><span class="text-stone text-right shrink-0">VARCHAR</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>expires_at</span><span class="text-stone">TIMESTAMP</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>expires_at</span><span class="text-stone text-right shrink-0">TIMESTAMP</span>
               </div>
-              <div class="flex justify-between text-sand/90">
-                <span>revoked_at</span><span class="text-stone">TIMESTAMP</span>
+              <div class="flex justify-between gap-2 text-sand/90">
+                <span>revoked_at</span><span class="text-stone text-right shrink-0">TIMESTAMP</span>
               </div>
-              <div class="flex justify-between text-stone text-[11px] pt-1 border-t border-stone/20">
-                <span>created_at</span><span>TIMESTAMP</span>
+              <div class="flex justify-between gap-2 text-stone text-[11px] pt-1 border-t border-stone/20">
+                <span>created_at</span><span class="text-right shrink-0">TIMESTAMP</span>
               </div>
             </div>
             <div class="px-3.5 py-2 bg-umber/20 border-t border-stone/20 text-[11px] text-stone">
@@ -620,13 +644,13 @@
       </div>
     </section>
 
-    <section id="sec-auth" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+    <section id="sec-auth" class="doc-section scroll-mt-16 lg:scroll-mt-6 space-y-6 pt-6 border-t border-stone/25">
       <div>
         <span class="font-mono text-xs text-stone uppercase tracking-wider">07 // Segurança & Controle de Acesso</span>
-        <h2 class="text-2xl font-bold text-sand mt-1">Fluxo de Autenticação JWT & Isolamento Multi-Tenant</h2>
+        <h2 class="text-xl sm:text-2xl font-bold text-sand mt-1">Fluxo de Autenticação JWT & Isolamento Multi-Tenant</h2>
       </div>
 
-      <div class="p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg space-y-6">
+      <div class="p-4 sm:p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div class="p-3.5 rounded-lg bg-obsidian border border-sand/60">
             <div class="font-mono text-[10px] text-stone">PASSO 01</div>
@@ -677,22 +701,22 @@
       </div>
     </section>
 
-    <section id="sec-infra" class="doc-section space-y-6 pt-6 border-t border-stone/25">
+    <section id="sec-infra" class="doc-section scroll-mt-16 lg:scroll-mt-6 space-y-6 pt-6 border-t border-stone/25">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <span class="font-mono text-xs text-stone uppercase tracking-wider">08 // Ambiente de Execução</span>
-          <h2 class="text-2xl font-bold text-sand mt-1">Infraestrutura & Deploy (Docker Compose)</h2>
+          <h2 class="text-xl sm:text-2xl font-bold text-sand mt-1">Infraestrutura & Deploy (Docker Compose)</h2>
         </div>
         <span class="text-xs font-mono text-stone">VPS Linux: 2 vCPUs • 4GB RAM • 40GB SSD</span>
       </div>
 
-      <div class="p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
-        <div class="border-2 border-dashed border-stone/40 rounded-xl p-5 relative">
-          <div class="absolute -top-3 left-4 bg-obsidian px-2 font-mono text-xs text-sand">
+      <div class="p-4 sm:p-6 rounded-xl bg-obsidian border border-stone/40 grid-bg">
+        <div class="border-2 border-dashed border-stone/40 rounded-xl p-4 sm:p-5 relative">
+          <div class="mb-4 sm:mb-0 sm:absolute sm:-top-3 sm:left-4 bg-obsidian sm:px-2 font-mono text-[11px] sm:text-xs text-sand">
             HOST VPS LINUX • DOCKER NETWORK INTERNA
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mt-2">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-center sm:mt-2">
             <div class="lg:col-span-3 p-4 rounded-xl bg-obsidian border border-sand text-center">
               <div class="font-mono text-[10px] text-stone">TRÁFEGO EXTERNO</div>
               <div class="text-sm font-bold text-sand mt-1">Internet / Cliente</div>
@@ -713,26 +737,26 @@
             </div>
 
             <div class="lg:col-span-5 space-y-4">
-              <div class="p-4 rounded-xl bg-umber/60 border border-sand flex items-center justify-between">
-                <div>
+              <div class="p-4 rounded-xl bg-umber/60 border border-sand flex items-center justify-between gap-3">
+                <div class="min-w-0">
                   <div class="font-mono text-[10px] text-sand/80">CONTAINER 02 • REDE PRIVADA</div>
                   <div class="text-sm font-bold text-sand">Spring Boot API</div>
                   <div class="text-xs text-sand/80">Porta interna 8080 (Não exposta) + Actuator</div>
                 </div>
-                <span class="font-mono text-xs px-2 py-1 rounded bg-obsidian text-sand border border-stone/40">JVM</span>
+                <span class="font-mono text-xs px-2 py-1 rounded bg-obsidian text-sand border border-stone/40 shrink-0">JVM</span>
               </div>
 
               <div class="flex justify-center font-mono text-xs text-sand">
                 <span>↕ JDBC (Rede Interna Docker)</span>
               </div>
 
-              <div class="p-4 rounded-xl bg-obsidian border border-stone flex items-center justify-between">
-                <div>
+              <div class="p-4 rounded-xl bg-obsidian border border-stone flex items-center justify-between gap-3">
+                <div class="min-w-0">
                   <div class="font-mono text-[10px] text-stone">CONTAINER 03 • ISOLADO</div>
                   <div class="text-sm font-bold text-sand">PostgreSQL Database</div>
                   <div class="text-xs text-stone">Porta 5432 fechada ao exterior • Volume Persistente</div>
                 </div>
-                <span class="font-mono text-xs px-2 py-1 rounded bg-umber text-sand border border-stone/40">PGDATA</span>
+                <span class="font-mono text-xs px-2 py-1 rounded bg-umber text-sand border border-stone/40 shrink-0">PGDATA</span>
               </div>
             </div>
           </div>
@@ -755,13 +779,13 @@
       </div>
     </section>
 
-    <section id="sec-consolidated" class="doc-section space-y-6 pt-6 border-t border-stone/25 pb-12">
+    <section id="sec-consolidated" class="doc-section scroll-mt-16 lg:scroll-mt-6 space-y-6 pt-6 border-t border-stone/25 pb-12">
       <div>
         <span class="font-mono text-xs text-stone uppercase tracking-wider">09 // Mapa Arquitetural Completo</span>
-        <h2 class="text-2xl font-bold text-sand mt-1">Visão Consolidada End-to-End</h2>
+        <h2 class="text-xl sm:text-2xl font-bold text-sand mt-1">Visão Consolidada End-to-End</h2>
       </div>
 
-      <div class="p-6 rounded-xl bg-obsidian border-2 border-sand/60 grid-bg space-y-6">
+      <div class="p-4 sm:p-6 rounded-xl bg-obsidian border-2 border-sand/60 grid-bg space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-stretch">
           
           <div class="lg:col-span-3 p-4 rounded-xl bg-obsidian border border-sand flex flex-col justify-between space-y-3">
